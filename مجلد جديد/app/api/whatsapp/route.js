@@ -44,7 +44,7 @@ export async function POST(request) {
       let custodyFund = { amount: 50000, currency: 'LYD', recipient: 'أحمد الصالحي', custodyNo: 'CUS-2026-001' };
       let totalSpent = 0;
 
-      // 1. Fetch Custody Fund with timeout safety
+      // 1. Fetch Custody Fund
       try {
         const controller1 = new AbortController();
         const timeout1 = setTimeout(() => controller1.abort(), 2000);
@@ -70,7 +70,7 @@ export async function POST(request) {
         console.log("Supabase custody_fund fetch skipped:", e.message);
       }
 
-      // 2. Fetch Invoices with timeout safety
+      // 2. Fetch Invoices
       try {
         const controller2 = new AbortController();
         const timeout2 = setTimeout(() => controller2.abort(), 2000);
@@ -103,9 +103,10 @@ export async function POST(request) {
       }
 
       const waToken = process.env.WHATSAPP_TOKEN;
-      const phoneId = process.env.WHATSAPP_PHONE_ID;
+      // الالتقاط الديناميكي لمعرف رقم الهاتف المجهّز من Meta
+      const phoneId = value?.metadata?.phone_number_id || process.env.WHATSAPP_PHONE_ID;
 
-      console.log("WHATSAPP_TOKEN present: " + !!waToken + ", WHATSAPP_PHONE_ID: " + phoneId);
+      console.log("WHATSAPP_TOKEN present: " + !!waToken + ", Using Phone ID: " + phoneId);
 
       if (waToken && phoneId) {
         const graphUrl = 'https://graph.facebook.com/v18.0/' + phoneId + '/messages';
@@ -126,7 +127,7 @@ export async function POST(request) {
         const metaData = await metaRes.text();
         console.log("=== META RESPONSE ===", metaRes.status, metaData);
       } else {
-        console.error("CRITICAL: WHATSAPP_TOKEN or WHATSAPP_PHONE_ID missing in Vercel Environment Variables!");
+        console.error("CRITICAL: WHATSAPP_TOKEN or WHATSAPP_PHONE_ID missing!");
       }
     } else {
       console.log("No user message in body.");
